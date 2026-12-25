@@ -63,3 +63,9 @@ node tools/catalog.mjs --refresh
 - 全部 6 道品質驗收與 `stability-lint` 均於 2026-12-25 通過，詳見 `AUDIT_REPORT.md`。
 - 實機待測：iOS Safari / Android Chrome 主畫面安裝與安全區、跨網段 WebRTC 雙機連線。
 - 下一步：冷卻期結束後依上方「一鍵補發布指令」建倉推送、開啟 Pages、同步 `webApps` 公開目錄與 `pagesHome` Sitemap。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/five-card-stud](https://github.com/peterkuo/five-card-stud)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/five-card-stud/](https://peterkuo.github.io/five-card-stud/)（`main` / `/` 已啟用）
+- **交付版本**：`v001`（程式提交 `716b439a67d95f0f00224ba2328666c9eb37d0c1`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
