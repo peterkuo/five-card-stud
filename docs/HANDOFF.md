@@ -96,3 +96,15 @@ node tools/catalog.mjs --refresh
   - `node tools/test-e2e-edge.mjs`：PASS（`desktop 1280x800=0px`, `mobile 390x844=0px`, `de/ar=0px`, `eval` 無駝峰全中文化, `p2p-dual-tab=OK`, `offline-file=OK`, `errors=0`）
   - `stability-lint five-card-stud`：0 error(s), 0 warn(s)
   - `stability-smoke five-card-stud`：5/5 gates pass
+
+## 版面規範對齊（2026-12-27｜依最新 `POKER-GAME-SPEC.md`）
+- **對齊項目**：
+  1. **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**：`.app-shell` 改為雙欄 CSS Grid（`minmax(0, 1fr) minmax(308px, 344px)`）＋ `.workspace { display: contents; }`，將 `.topbar` 收進右側欄最上方（零重複 DOM id，手機 `<= 959px` 頂列不受影響）；`>= 1200px` 放寬牌面尺寸（自身手牌 `68×97px`、對手牌 `40×57px`）。並將 `@media (min-width: 960px)` / `(min-width: 1200px)` 置於 `@media (max-width: 959px)` 之前，避免 base 規則覆蓋桌機尺寸與 `.topbar`／`.side-toolbar`。
+  2. **座位方位核對**：五張梭哈為 2～5 人座位編號制（`You`／`AI 1..N`、`Player 1..N`），非東南西北或莊閒制，無不對稱方位標示問題，維持不變。
+  3. **疊牌與空槽零遮擋**：`.seats-layer` 原已設 `pointer-events: none`，牌面為無重疊 Flex 列；E2E 已補 `#evalStatusTag`、`#resultCloseBtn` 中心點 `document.elementFromPoint` Hit-Test。
+  4. **消滅偽按鈕 ＋ 結算彈窗 `×` 關閉鍵**：將 `#evalStatusTag` 由 `<span>` 改為可點擊切換的 `<button type="button" class="status-pill status-toggle" aria-pressed="false">`（並於 `renderEval` 同步 `aria-pressed`、文字與外觀）；於 `#handResult .result-card` 右上角（RTL 自動靠左）新增低調 `#resultCloseBtn`（`×`）關閉鍵，關閉後顯示 `#showResultBtn` 供檢視桌面殘餘牌面。
+- **驗證結果**：
+  - `node tools/offline.mjs`：已重建 `offline.html`
+  - `node --test tools/verify.mjs`：16/16 pass
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\five-card-stud`：0 error(s), 0 warn(s)
+  - `node tools/test-e2e-edge.mjs`：PASS（`desktop(1280x800)=0px tableTop=10/10 tableH=782 sideW=344 cards=68/40`, `mobile(390x844)=0px`, `de/ar=0px`, `eval-toggle-btn=OK`, `result-close-x=OK`, `errors=0`）

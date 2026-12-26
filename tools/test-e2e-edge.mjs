@@ -123,25 +123,47 @@ try {
   await desk.client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await wait(700);
 
-  const dInfo = await desk.client.eval(`({
-    lang: document.documentElement.lang,
-    version: document.getElementById('version')?.textContent,
-    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
-    hasSide: getComputedStyle(document.querySelector('.pane-side')).display !== 'none',
-    mobileTabsHidden: getComputedStyle(document.querySelector('.mobile-tabs')).display === 'none',
-    opponents: document.querySelectorAll('#seatsLayer .seat-node').length,
-    heroSvg: document.querySelectorAll('#heroCards svg.pcard-svg').length,
-    undoText: document.getElementById('undoBtn')?.textContent,
-    fwdText: document.getElementById('redoBtn')?.textContent,
-    moreAppsHref: document.getElementById('moreAppsLink')?.href,
-    fbHref: document.getElementById('feedbackLink')?.href,
-    deckMode: window.StudApp.getState().deckMode
-  })`);
+  const dInfo = await desk.client.eval(`(() => {
+    const tbl = document.querySelector('.pane-table').getBoundingClientRect();
+    const top = document.querySelector('.topbar').getBoundingClientRect();
+    const side = document.querySelector('.pane-side').getBoundingClientRect();
+    const heroCard = document.querySelector('#heroCards svg.pcard-svg')?.getBoundingClientRect();
+    const oppCard = document.querySelector('#seatsLayer .seat-stud-cards svg.pcard-svg')?.getBoundingClientRect();
+    return {
+      lang: document.documentElement.lang,
+      version: document.getElementById('version')?.textContent,
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      overflowY: document.documentElement.scrollHeight > window.innerHeight + 1,
+      hasSide: getComputedStyle(document.querySelector('.pane-side')).display !== 'none',
+      mobileTabsHidden: getComputedStyle(document.querySelector('.mobile-tabs')).display === 'none',
+      tableTop: Math.round(tbl.top),
+      topbarTop: Math.round(top.top),
+      tableHeight: Math.round(tbl.height),
+      tableRight: Math.round(tbl.right),
+      topbarLeft: Math.round(top.left),
+      sideWidth: Math.round(side.width),
+      heroW: Math.round(heroCard?.width || 0),
+      oppW: Math.round(oppCard?.width || 0),
+      opponents: document.querySelectorAll('#seatsLayer .seat-node').length,
+      heroSvg: document.querySelectorAll('#heroCards svg.pcard-svg').length,
+      undoText: document.getElementById('undoBtn')?.textContent,
+      fwdText: document.getElementById('redoBtn')?.textContent,
+      moreAppsHref: document.getElementById('moreAppsLink')?.href,
+      fbHref: document.getElementById('feedbackLink')?.href,
+      deckMode: window.StudApp.getState().deckMode
+    };
+  })()`);
   assert.equal(dInfo.lang, 'zh-TW');
   assert.match(dInfo.version, /^v\d{3,} by TaiOne$/);
   assert.equal(dInfo.overflow, false, 'Desktop horizontal overflow!');
+  assert.equal(dInfo.overflowY, false, 'Desktop vertical overflow!');
   assert.equal(dInfo.hasSide, true);
   assert.equal(dInfo.mobileTabsHidden, true);
+  assert.ok(Math.abs(dInfo.tableTop - dInfo.topbarTop) <= 2, `Desktop left table top (${dInfo.tableTop}) must align with topbar top (${dInfo.topbarTop})`);
+  assert.ok(dInfo.tableRight <= dInfo.topbarLeft + 1, `Desktop table (${dInfo.tableRight}) must sit left of topbar (${dInfo.topbarLeft})`);
+  assert.ok(dInfo.tableHeight >= 760, `Desktop left table must fill full height, got ${dInfo.tableHeight}px`);
+  assert.ok(dInfo.sideWidth >= 306 && dInfo.sideWidth <= 346, `Desktop sidebar width expected 308-344px, got ${dInfo.sideWidth}px`);
+  assert.ok(dInfo.heroW >= 64 && dInfo.oppW >= 36, `Desktop cards should scale up nicely (hero=${dInfo.heroW}, opp=${dInfo.oppW})`);
   assert.equal(dInfo.opponents, 3, 'Default 4-player table shows 3 opponents');
   assert.equal(dInfo.heroSvg, 2, 'Initial 2nd street deals 1 hole + 1 upcard');
   assert.equal(dInfo.deckMode, 'hk28');
@@ -170,14 +192,35 @@ try {
   // Toggle ◎ Eval -> verify AUTO-SWITCH to eval side tab + localized zh-TW labels & zero raw camelCase!
   await desk.client.eval(`document.getElementById('evalToggleBtn').click()`);
   await wait(250);
-  const evalCheck = await desk.client.eval(`({
-    sideTab: document.getElementById('paneSide').dataset.sideTab,
-    text: document.getElementById('evalBody').textContent
-  })`);
+  const evalCheck = await desk.client.eval(`(() => {
+    const pill = document.getElementById('evalStatusTag');
+    const r = pill.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return {
+      sideTab: document.getElementById('paneSide').dataset.sideTab,
+      text: document.getElementById('evalBody').textContent,
+      pillTag: pill.tagName,
+      pillPressed: pill.getAttribute('aria-pressed'),
+      pillText: pill.textContent,
+      pillHitOk: hit === pill || pill.contains(hit)
+    };
+  })()`);
   assert.equal(evalCheck.sideTab, 'eval', '◎ Eval must auto-switch to Eval tab');
+  assert.equal(evalCheck.pillTag, 'BUTTON', 'evalStatusTag must be a real <button>');
+  assert.equal(evalCheck.pillPressed, 'true', 'evalStatusTag must reflect active state');
+  assert.equal(evalCheck.pillHitOk, true, 'evalStatusTag must not be obscured');
   assert.match(evalCheck.text, /%/);
   assert.match(evalCheck.text, /活張／死張/);
   assert.doesNotMatch(evalCheck.text, /openTrips|openTwoPair|openPair|flushThreat|aceHigh|highCard|Live \/ Dead Outs/);
+
+  // Click #evalStatusTag directly to toggle OFF and back ON
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(150);
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'false', 'Clicking #evalStatusTag must turn Eval OFF');
+  assert.notEqual(await desk.client.eval(`document.getElementById('evalStatusTag').textContent`), evalCheck.pillText, 'Clicking #evalStatusTag must update its label');
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(150);
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'true', 'Clicking #evalStatusTag again must turn Eval back ON');
 
   // Load puzzle p9-classic52-bringin -> verify 4x13 = 52 cells!
   await desk.client.eval(`window.StudApp.loadPuzzle('p9-classic52-bringin')`);
@@ -196,11 +239,26 @@ try {
   assert.equal(qrCheck.ok, true, 'QR <svg> must render visibly');
   await desk.client.eval(`document.getElementById('shareDialog').close()`);
 
-  // Action (Fold p1-hk28-suit-tie) -> Summary button after Review -> Reopen -> Undo -> Forward
+  // Action (Fold p1-hk28-suit-tie) -> × Close button & Summary button after Review -> Reopen -> Undo -> Forward
   await desk.client.eval(`window.StudApp.loadPuzzle('p1-hk28-suit-tie')`);
   await wait(150);
   await desk.client.eval(`document.getElementById('foldBtn').click()`);
   await wait(250);
+  assert.equal(await desk.client.eval(`!document.getElementById('handResult').hidden`), true);
+  const closeHit = await desk.client.eval(`(() => {
+    const b = document.getElementById('resultCloseBtn');
+    const r = b.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return { tag: b.tagName, ok: hit === b || b.contains(hit) };
+  })()`);
+  assert.equal(closeHit.tag, 'BUTTON');
+  assert.equal(closeHit.ok, true, '#resultCloseBtn must be unobstructed');
+  await desk.client.eval(`document.getElementById('resultCloseBtn').click()`);
+  await wait(120);
+  assert.equal(await desk.client.eval(`document.getElementById('handResult').hidden`), true, '#resultCloseBtn must dismiss result overlay');
+  assert.equal(await desk.client.eval(`!document.getElementById('showResultBtn').hidden`), true);
+  await desk.client.eval(`document.getElementById('showResultBtn').click()`);
+  await wait(120);
   assert.equal(await desk.client.eval(`!document.getElementById('handResult').hidden`), true);
   await desk.client.eval(`document.getElementById('resultReplayBtn').click()`);
   await wait(120);
@@ -251,8 +309,14 @@ try {
   await wait(600);
   await mob.client.eval(`window.StudApp.loadPuzzle('p2-hk28-dead-flush')`);
   await wait(200);
-  const mOv0 = await mob.client.eval(`document.documentElement.scrollWidth - window.innerWidth`);
+  const mTopInfo = await mob.client.eval(`(() => {
+    const top = document.querySelector('.topbar').getBoundingClientRect();
+    const tbl = document.querySelector('.pane-table').getBoundingClientRect();
+    return { overflow: document.documentElement.scrollWidth - window.innerWidth, topBottom: top.bottom, tblTop: tbl.top };
+  })()`);
+  const mOv0 = mTopInfo.overflow;
   assert.ok(mOv0 <= 0, `Mobile table overflow: ${mOv0}px`);
+  assert.ok(mTopInfo.topBottom <= mTopInfo.tblTop + 1, 'Mobile topbar must stay above table');
   await mob.client.eval(`document.getElementById('betPotBtn').click()`);
   await wait(100);
   const betBefore = await mob.client.eval(`window.StudApp.getState().draftBet`);
@@ -299,7 +363,7 @@ try {
   assert.equal(await off.client.eval(`document.querySelectorAll('#heroCards svg.pcard-svg').length`), 2);
 
   assert.equal(errors.length, 0, 'Browser errors:\n' + errors.join('\n'));
-  console.log(`PASS e2e-edge: desktop(1280x800)=0px, mobile(390x844)=${mOv0}px, de/ar=0px, 4x7+4x13-matrix=OK, curtain-hides-tracker=OK, qr-svg=${qrCheck.w}x${qrCheck.h}, undo/fwd/io/summary=OK, p2p-dual-tab=OK, offline-file=OK, errors=0`);
+  console.log(`PASS e2e-edge: desktop(1280x800)=0px tableTop=${dInfo.tableTop}/${dInfo.topbarTop} tableH=${dInfo.tableHeight} sideW=${dInfo.sideWidth} cards=${dInfo.heroW}/${dInfo.oppW}, mobile(390x844)=${mOv0}px, de/ar=0px, eval-toggle-btn=OK, result-close-x=OK, 4x7+4x13-matrix=OK, curtain-hides-tracker=OK, qr-svg=${qrCheck.w}x${qrCheck.h}, undo/fwd/io/summary=OK, p2p-dual-tab=OK, offline-file=OK, errors=0`);
 } catch (err) {
   console.error('FAIL e2e-edge:', err);
   process.exitCode = 1;

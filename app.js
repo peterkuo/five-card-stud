@@ -721,6 +721,7 @@
     if (!ui.evalOn || !allowed || ui.curtainSeat >= 0 || state.ended || viewerSeat < 0) {
       pill.textContent = t('evalOff');
       pill.classList.remove('on');
+      pill.setAttribute('aria-pressed', 'false');
       if (mobBar) mobBar.hidden = true;
       if (!ui.evalOn) {
         body.replaceChildren();
@@ -734,6 +735,7 @@
 
     pill.textContent = t('evalOn');
     pill.classList.add('on');
+    pill.setAttribute('aria-pressed', 'true');
     const ev = AI.evaluateVisible(vs, viewerSeat, ui.aiLevel);
     if (!ev) return;
 
@@ -1596,6 +1598,7 @@
       renderAll();
     };
     $('evalToggleBtn').onclick = toggleEval;
+    $('evalStatusTag').onclick = toggleEval;
     $('mEvalBtn').onclick = toggleEval;
     $('undoBtn').onclick = requestUndo;
     $('mUndoBtn').onclick = requestUndo;
@@ -1620,6 +1623,7 @@
     $('mNewBtn').onclick = () => requestNewHand(true);
     $('resultNextBtn').onclick = () => (ui.mode === 'p2p' && ui.isHost ? startP2PRound() : startNewHand());
     $('resultReplayBtn').onclick = () => { ui.resultDismissed = true; renderAll(); };
+    $('resultCloseBtn').onclick = () => { ui.resultDismissed = true; renderAll(); };
     $('showResultBtn').onclick = () => { ui.resultDismissed = false; renderAll(); };
     $('rebuyBtn').onclick = () => {
       if (!state) return;
