@@ -69,3 +69,16 @@ node tools/catalog.mjs --refresh
 - **正式網址 / Pages**：[https://peterkuo.github.io/five-card-stud/](https://peterkuo.github.io/five-card-stud/)（`main` / `/` 已啟用）
 - **交付版本**：`v001`（程式提交 `716b439a67d95f0f00224ba2328666c9eb37d0c1`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## 七點式靜態審查與 1,000 局無頭壓測（2026-12-26）
+- **最小局部 Diff 修復**（`stud-core.js`、`p2p-net.js`、`app.js`，共 14 項）：
+  - `stud-core.js`（5 項）：新增純 JSON 欄位 `seq`、`controllerEpoch`、`seenReqIds`（上限 64 筆）並於終局判斷前驗證冪等／亂序／舊控制權版本；金額驗證排除 `boolean`/`null`/`''` 防穿透；`nextActiveSeat` 加 `nxt < 0` 安全守衛；`settleShowdown` `oddAnchor < 0` 收斂為 `0`；`visibleState` 補 `deckCount` 且不外洩 `seenReqIds`。
+  - `p2p-net.js`（3 項）：`filterSpectatorMessage` 改僅信任權威 `revealedSeats` 白名單（不輕信玩家視角 `p.revealed`，同步設 `clone.revealed = false` 與清空未揭示 `winners[].cards`）；補清 `seed`/`undoStack`/`redoStack`/`proof`/`initialDeal`/`seenReqIds`/`lastAction.card` 側通道；`close()` 清理 `heartbeatTimer` 置 `null` 並清空 `seenMsgIds`。
+  - `app.js`（6 項）：新增集中式 `cleanupP2P()` 清除計時器與 P2P 狀態；`broadcastP2PState` 移除 `seat 1` 預設回退改跳過未入座連線；`onPeerJoin`/`onPeerLeave` 改 `Number.isInteger`、重連沿用原座位、接管／交棒遞增 `controllerEpoch` 且 `aiTimer` 二次核對 `handNumber`/`controllerEpoch`/`isAI`；房主 `fcs_action`/`fcs_undo_req` 驗整數座位與透傳 `{reqId,seq,controllerEpoch}`、客端 `fcs_state` 驗證 `(handNumber, seq)` 遞增丟棄舊包；Undo/Forward 還原後覆寫遞增 `seq`/`controllerEpoch` 並於房主同步廣播；`recordHandScoresIfEnded` 加 `lastRecordedHandId` 防雙重計分鎖，全域 `keydown` 加 `dialog[open]` 檢查防穿透。
+- **驗證結果**：
+  - `node tools/state-test.mjs`：`PASS: [five-card-stud] 1000 games, 0 errors`
+  - `node tools/offline.mjs`：已重建 `offline.html`
+  - `node --test tools/verify.mjs`：16/16 pass
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\five-card-stud`：0 error(s), 0 warn(s)
+  - 既有回歸全過：`test-differential.mjs`（2,400 pairs + 50 round-trips）、`test-properties.mjs`（10 puzzles + 120 games）、`test-crypto-p2p.mjs`、`test-mutation.mjs`（12/12 KILLED）。
+- `[KNOWN_BUGS_CANDIDATE]` 觀戰過濾函式（`filterSpectatorMessage`）不可輕信玩家物件自帶的 `p.revealed` 布林旗標，避免誤傳單人視角快照時外洩暗牌；應一律僅信任權威 `revealedSeats` 白名單（未列名即清空暗牌並重設 `revealed = false`）。

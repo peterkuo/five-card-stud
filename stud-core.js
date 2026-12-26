@@ -640,7 +640,10 @@
       ended: Boolean(s.ended),
       uncalledRefund: s.uncalledRefund ? Object.assign({}, s.uncalledRefund) : null,
       puzzleId: s.puzzleId || null,
-      cryptoProofOk: s.cryptoProofOk
+      cryptoProofOk: s.cryptoProofOk,
+      seq: Number.isInteger(s.seq) ? s.seq : 0,
+      controllerEpoch: Number.isInteger(s.controllerEpoch) ? s.controllerEpoch : 0,
+      seenReqIds: Array.isArray(s.seenReqIds) ? s.seenReqIds.slice() : []
     };
   }
 
@@ -723,7 +726,8 @@
     }
 
     const winMap = new Map();
-    const oddAnchor = getUpcardLeader(players, state.rules);
+    const rawOddAnchor = getUpcardLeader(players, state.rules);
+    const oddAnchor = rawOddAnchor >= 0 ? rawOddAnchor : 0;
     const n = players.length;
 
     for (const pot of pots) {
@@ -955,7 +959,10 @@
       ended: false,
       uncalledRefund: null,
       puzzleId: o.puzzleId || null,
-      cryptoProofOk: o.cryptoProofOk == null ? null : Boolean(o.cryptoProofOk)
+      cryptoProofOk: o.cryptoProofOk == null ? null : Boolean(o.cryptoProofOk),
+      seq: Number.isInteger(o.seq) ? o.seq : 0,
+      controllerEpoch: Number.isInteger(o.controllerEpoch) ? o.controllerEpoch : 0,
+      seenReqIds: []
     };
 
     if (canActPlayers.length <= 1) {
@@ -1049,10 +1056,27 @@
     };
   }
 
-  function applyAction(state, seat, action, rawAmount) {
-    if (!state || state.ended) throw new Error('Hand already ended');
+  function applyAction(state, seat, action, rawAmount, meta) {
+    if (!state) throw new Error('Missing state');
+    if (meta && typeof meta === 'object') {
+      if (meta.reqId != null && Array.isArray(state.seenReqIds) && state.seenReqIds.includes(meta.reqId)) {
+        return state;
+      }
+      if (Number.isInteger(meta.seq) && Number.isInteger(state.seq) && meta.seq < state.seq) {
+        return state;
+      }
+      if (Number.isInteger(meta.controllerEpoch) && Number.isInteger(state.controllerEpoch) && meta.controllerEpoch < state.controllerEpoch) {
+        return state;
+      }
+    }
+    if (state.ended) throw new Error('Hand already ended');
     if (state.turn !== seat) throw new Error('Not seat ' + seat + ' turn');
     const next = cloneState(state);
+    next.seq = (Number.isInteger(state.seq) ? state.seq : 0) + 1;
+    if (meta && typeof meta === 'object' && meta.reqId != null) {
+      next.seenReqIds.push(meta.reqId);
+      if (next.seenReqIds.length > 64) next.seenReqIds.splice(0, next.seenReqIds.length - 64);
+    }
     const p = next.players[seat];
     const leg = legalActions(next, seat);
     const act = String(action || '').toLowerCase();
@@ -1097,7 +1121,8 @@
         next.history.push({ street: next.street, seat, action: 'allin', amount: pay });
       } else {
         if (!leg.canBet && !leg.canRaise) throw new Error('Raising is closed or capped');
-        let targetTo = act === 'allin' ? Math.min(leg.allInTo, leg.maxTo) : Math.round(Number(rawAmount));
+        const badRaw = act !== 'allin' && (typeof rawAmount === 'boolean' || rawAmount === null || rawAmount === '');
+        let targetTo = act === 'allin' ? Math.min(leg.allInTo, leg.maxTo) : (badRaw ? NaN : Math.round(Number(rawAmount)));
         if (!Number.isFinite(targetTo) || targetTo < leg.minTo || targetTo > leg.maxTo) {
           if (act === 'bet' || act === 'raise') throw new Error('Invalid bet/raise amount: ' + targetTo + ' (range ' + leg.minTo + '..' + leg.maxTo + ')');
           targetTo = leg.maxTo;
@@ -1159,10 +1184,12 @@
     let nxt = nextActiveSeat(next.players, seat);
     // Safety guard if nextActiveSeat returned someone who already matched (should not happen when !allMatched)
     for (let guard = 0; guard < next.players.length; guard++) {
+      if (nxt < 0) return dealNextStreet(next);
       const cand = next.players[nxt];
       if (!cand.folded && !cand.allIn && cand.stack > 0 && (cand.actedRaiseId !== next.raiseId || cand.streetBet !== next.currentBet)) break;
       nxt = nextActiveSeat(next.players, nxt);
     }
+    if (nxt < 0) return dealNextStreet(next);
     next.turn = nxt;
     return next;
   }
@@ -1221,6 +1248,7 @@
       deadCards: collectDeadCards(players),
       upcardLeader: getUpcardLeader(players, state.rules),
       deck: [], // Strictly hidden!
+      deckCount: Array.isArray(state.deck) ? state.deck.length : 0,
       viewerSeat,
       players,
       history: state.history.map(h => Object.assign({}, h)),
@@ -1230,7 +1258,9 @@
       uncalledRefund: state.uncalledRefund ? Object.assign({}, state.uncalledRefund) : null,
       puzzleId: state.puzzleId || null,
       legal: viewerSeat === state.turn && !state.ended ? legalActions(state, viewerSeat) : null,
-      cryptoProofOk: state.cryptoProofOk
+      cryptoProofOk: state.cryptoProofOk,
+      seq: Number.isInteger(state.seq) ? state.seq : 0,
+      controllerEpoch: Number.isInteger(state.controllerEpoch) ? state.controllerEpoch : 0
     };
   }
 
@@ -1545,7 +1575,10 @@
       ended: false,
       uncalledRefund: null,
       puzzleId: pz.id,
-      cryptoProofOk: null
+      cryptoProofOk: null,
+      seq: 0,
+      controllerEpoch: 0,
+      seenReqIds: []
     };
     if (pz.currentBet > 0) {
       const agg = players.find(pl => pl.streetBet === pz.currentBet);

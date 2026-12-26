@@ -51,9 +51,10 @@
         const holeArr = Array.isArray(p.hole) ? p.hole : [];
         const upArr = Array.isArray(p.up) ? p.up : [];
         clone.up = upArr.slice();
-        if (!revealedSet.has(idx) && !p.revealed) {
+        if (!revealedSet.has(idx)) {
           clone.hole = [];
           clone.holeCount = holeArr.length || (p.holeCount || 0);
+          clone.revealed = false;
         } else {
           clone.hole = holeArr.slice();
         }
@@ -62,6 +63,23 @@
       if (cleanState.deck) delete cleanState.deck;
       if (cleanState.undealt) delete cleanState.undealt;
       if (cleanState.futureUp) delete cleanState.futureUp;
+      if ('seed' in cleanState) delete cleanState.seed;
+      if ('undoStack' in cleanState) delete cleanState.undoStack;
+      if ('redoStack' in cleanState) delete cleanState.redoStack;
+      if ('proof' in cleanState) delete cleanState.proof;
+      if ('initialDeal' in cleanState) delete cleanState.initialDeal;
+      if ('seenReqIds' in cleanState) delete cleanState.seenReqIds;
+      if (Array.isArray(cleanState.winners)) {
+        cleanState.winners = cleanState.winners.map(w => {
+          if (!w || w.byFold || revealedSet.has(w.seat)) return w;
+          return Object.assign({}, w, { cards: [] });
+        });
+      }
+      if (cleanState.lastAction && typeof cleanState.lastAction === 'object' && 'card' in cleanState.lastAction) {
+        const la = Object.assign({}, cleanState.lastAction);
+        delete la.card;
+        cleanState.lastAction = la;
+      }
       return Object.assign({}, msg, { state: cleanState });
     }
     if (msg.type === 'fcs_deal') {
@@ -371,12 +389,13 @@
 
     close() {
       this.closed = true;
-      if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+      if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
       for (const entry of this.conns.values()) {
         try { entry.close(); } catch { /* ignore */ }
       }
       this.conns.clear();
       this.spectatorIds.clear();
+      this.seenMsgIds.clear();
       if (this.bc) { try { this.bc.close(); } catch { /* ignore */ } this.bc = null; }
       if (this.ws) { try { this.ws.close(); } catch { /* ignore */ } this.ws = null; }
     }
