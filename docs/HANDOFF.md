@@ -82,3 +82,17 @@ node tools/catalog.mjs --refresh
   - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\five-card-stud`：0 error(s), 0 warn(s)
   - 既有回歸全過：`test-differential.mjs`（2,400 pairs + 50 round-trips）、`test-properties.mjs`（10 puzzles + 120 games）、`test-crypto-p2p.mjs`、`test-mutation.mjs`（12/12 KILLED）。
 - `[KNOWN_BUGS_CANDIDATE]` 觀戰過濾函式（`filterSpectatorMessage`）不可輕信玩家物件自帶的 `p.revealed` 布林旗標，避免誤傳單人視角快照時外洩暗牌；應一律僅信任權威 `revealedSeats` 白名單（未列名即清空暗牌並重設 `revealed = false`）。
+
+## 依 `docs/REVIEW.md` 修繕與介面打磨（2026-12-26｜`v002`）
+- **版本升級**：`v001` → `v002`（同步更新 `version.js`、`index.html`、`offline.html`）。
+- **關鍵 Bug 與 Top 3 修繕**：
+  1. **P2P 大廳防自毀與狀態機修復**：切換至 `Online P2P` 分頁時隱藏 `#applyModeBtn`（避免建房／進房後誤觸將 P2P 洗回單機），切離 P2P 套用時先安全關閉既有 `ui.transport`；新增 `#backToTableBtn`；修正 `?room=` 深層連結未同步高亮 `#modeSegRow`；修正 `executeForward()` 改呼叫 `handleTurnTransitions()` 根治 AI 回合 Forward 卡死；修正 SRA 文案為精準「房主端 SRA 28/52 加密發牌與攤牌驗證＋防偷窺視野隔離」。
+  2. **清光 `◎ 評估` 英文硬編碼與駝峰變數名**：將 `Equity`、`vs Lv.`、`Pot Odds`、`Live / Dead Outs`、`Current Hand`、`EV (Call)`、`alreadyBeaten`、`th.threat`（`openTrips` / `openTwoPair` / `openPair` / `flushThreat` / `aceHigh` / `highCard`）及 `Max`、`Dead`、`Bring-in`、`Ante`、`Refund`、`Out`、`Low`、`Human`、`AI Lv.` 全數接入 `locales.js` 18 語系字典。
+  3. **手機 ≥44px 熱區、防誤觸與主行動鈕對比度**：手機斷點將 `.act-btn` 與 `.tab-btn` 升至 `44px`、`.q-btn` 與 `.mq-btn` 升至 `38px`、`.icon-btn` 升至 `40px`；將 `#mNewBtn` 移出底部主操作正下方並對進行中手牌加入兩段點擊確認防誤觸（R099）；`.self-zone .act-btn.primary` 改為暖琥珀金 `#d9a441` 配深墨字 `#1f1b15`。
+  4. **質感與操作細節**：全站 `👑` Emoji 換為單色內聯 SVG 皇冠；桌面右側欄預設開啟「記牌矩陣（`tracker`）」；`Fixed-Limit` 自動隱藏無效的 `.quick-bet-row` 與 `.slider-row`、`Pot-Limit` 封頂時 `#betAllInBtn` 動態顯示 `上限 / Max`；補上桌面單鍵快捷（`F/C/R/B/Z/E`）。
+- **驗證結果**：
+  - `node tools/offline.mjs`：已重建 `offline.html`
+  - `node --test tools/verify.mjs`：16/16 pass
+  - `node tools/test-e2e-edge.mjs`：PASS（`desktop 1280x800=0px`, `mobile 390x844=0px`, `de/ar=0px`, `eval` 無駝峰全中文化, `p2p-dual-tab=OK`, `offline-file=OK`, `errors=0`）
+  - `stability-lint five-card-stud`：0 error(s), 0 warn(s)
+  - `stability-smoke five-card-stud`：5/5 gates pass

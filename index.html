@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
-  <meta name="description" content="Five-Card Stud Poker — free casual 2–5 player HK/TW 28-card stud (8–A) and classic 52-card stud with suit tiebreak, A-8-9-10-J straight, dead-card tracker matrix, Lv.1–6 AI, live eval, 10 classic puzzles, zero-trust Mental Poker P2P, and offline HTML.">
+  <meta name="description" content="Five-Card Stud Poker — free casual 2–5 player HK/TW 28-card stud (8–A) and classic 52-card stud with suit tiebreak, A-8-9-10-J straight, dead-card tracker matrix, Lv.1–6 AI, live eval, 10 classic puzzles, Mental Poker SRA P2P, and offline HTML.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Five-Card Stud Poker">
-  <meta property="og:description" content="Casual virtual-chip Five-Card Stud (2–5 seats): HK/TW 28-card &amp; Classic 52-card stud, live/dead card matrix, Lv.1–6 AI, 10 puzzles, and zero-trust Mental Poker P2P.">
+  <meta property="og:description" content="Casual virtual-chip Five-Card Stud (2–5 seats): HK/TW 28-card &amp; Classic 52-card stud, live/dead card matrix, Lv.1–6 AI, 10 puzzles, and Mental Poker SRA P2P.">
   <title>Five-Card Stud Poker</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -36,7 +36,7 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Five-Card Stud Poker</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -101,7 +101,7 @@
             <div class="self-head">
               <div id="selfInfo" class="self-info"></div>
               <div class="self-badges">
-                <span id="selfLeaderBadge" class="leader-crown-pill" hidden data-text="upcardLeader">👑 Lead</span>
+                <span id="selfLeaderBadge" class="leader-crown-pill" hidden><svg class="crown-svg" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm0-2L1 7l6 4 5-7 5 7 6-4-2 9H3z"/></svg><span data-text="upcardLeader">Lead</span></span>
                 <div id="selfHandBadge" class="self-hand-badge" hidden></div>
                 <button id="showResultBtn" type="button" class="mini-btn" hidden data-text="showResultBtn">Summary</button>
                 <button id="rebuyBtn" type="button" class="mini-btn rebuy-btn" hidden data-text="rebuyBtn">Free Rebuy</button>
@@ -133,11 +133,10 @@
               </div>
             </div>
 
-            <!-- Mobile quick toolbar strip -->
+            <!-- Mobile quick toolbar strip (safe high-frequency actions; New Hand moved out of thumb danger zone) -->
             <div class="mobile-quick-bar">
               <button id="mUndoBtn" type="button" class="mq-btn" data-text="undo">↶ Undo</button>
               <button id="mEvalBtn" type="button" class="mq-btn" data-text="evalBtn">◎ Eval</button>
-              <button id="mNewBtn" type="button" class="mq-btn" data-text="newHand">↺ New</button>
               <button id="mModeBtn" type="button" class="mq-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
             </div>
           </div>
@@ -160,7 +159,7 @@
       </section>
 
       <!-- Right Column: Toolbar, Scoreboard, Side Tabs (Cards / Record / Eval) -->
-      <aside id="paneSide" class="pane-side" data-side-tab="record">
+      <aside id="paneSide" class="pane-side" data-side-tab="tracker">
         <div class="side-toolbar">
           <div class="undo-group">
             <button id="undoBtn" type="button" class="tool-btn" data-text="undo">↶ Undo</button>
@@ -184,8 +183,8 @@
 
         <!-- Desktop Side-Pane Tabs (3 tabs: Cards / Record / Eval) -->
         <div class="side-tabs" role="tablist" aria-label="Assistant panels">
-          <button id="sideTabTracker" type="button" class="side-tab-btn" role="tab" aria-selected="false" data-side-target="tracker" data-text="tabTracker">Cards</button>
-          <button id="sideTabRecord" type="button" class="side-tab-btn active" role="tab" aria-selected="true" data-side-target="record" data-text="tabRecord">Record</button>
+          <button id="sideTabTracker" type="button" class="side-tab-btn active" role="tab" aria-selected="true" data-side-target="tracker" data-text="tabTracker">Cards</button>
+          <button id="sideTabRecord" type="button" class="side-tab-btn" role="tab" aria-selected="false" data-side-target="record" data-text="tabRecord">Record</button>
           <button id="sideTabEval" type="button" class="side-tab-btn" role="tab" aria-selected="false" data-side-target="eval" data-text="tabEval">Eval</button>
         </div>
 
@@ -291,7 +290,7 @@
           </select>
         </div>
         <div id="p2pLobbyBox" class="p2p-box" hidden>
-          <p class="hint-note" data-text="p2pCryptoNote">Zero-trust Mental Poker (SRA 28/52): encrypted 1-card down deal + progressive public upcard flips. AI seats run transparently on the host device.</p>
+          <p class="hint-note" data-text="p2pCryptoNote">Host-side Mental Poker (SRA 28/52) encrypted deal &amp; showdown proof with strict per-seat visibility isolation. AI seats run transparently on the host device.</p>
           <div class="p2p-row">
             <button id="createRoomBtn" type="button" class="act-btn primary" data-text="createRoom">Create Room</button>
             <input id="joinRoomInput" class="text-input room-input" type="text" maxlength="4" placeholder="ABCD" aria-label="Room code">
@@ -307,6 +306,7 @@
           </div>
           <div id="p2pRoomInfo" class="p2p-room-info" hidden></div>
           <div class="p2p-leave-row" id="p2pLeaveRow" hidden>
+            <button id="backToTableBtn" type="button" class="mini-btn" data-text="backToTable">Back to Table</button>
             <button id="leaveToAiBtn" type="button" class="mini-btn" data-text="leaveToAi">Leave (Handover Keys to AI)</button>
             <button id="disconnectBtn" type="button" class="mini-btn" data-text="disconnect">Close Room</button>
           </div>
@@ -371,6 +371,7 @@
       </div>
     </div>
     <div class="modal-actions">
+      <button id="mNewBtn" type="button" class="act-btn subtle" data-text="newHand">↺ New</button>
       <button id="applyModeBtn" type="button" class="act-btn primary" data-text="applyStart">Apply &amp; Start</button>
       <button type="button" class="act-btn" data-close="modeDialog" data-text="cancel">Cancel</button>
     </div>
@@ -481,7 +482,7 @@
       <footer class="help-footer">
         <p data-text="author"></p>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=five-card-stud&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / idea</a>
+        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=five-card-stud&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / idea</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>

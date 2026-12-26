@@ -167,7 +167,7 @@ try {
   assert.equal(tm28.deadSeen, 6, 'Two folded players with 3 upcards each = 6 dead cards');
   assert.equal(tm28.upSeen, 6, 'Two active players with 3 upcards each = 6 active upcards');
 
-  // Toggle ◎ Eval -> verify AUTO-SWITCH to eval side tab + shows Live/Dead Outs + %!
+  // Toggle ◎ Eval -> verify AUTO-SWITCH to eval side tab + localized zh-TW labels & zero raw camelCase!
   await desk.client.eval(`document.getElementById('evalToggleBtn').click()`);
   await wait(250);
   const evalCheck = await desk.client.eval(`({
@@ -176,7 +176,8 @@ try {
   })`);
   assert.equal(evalCheck.sideTab, 'eval', '◎ Eval must auto-switch to Eval tab');
   assert.match(evalCheck.text, /%/);
-  assert.match(evalCheck.text, /Live \/ Dead Outs/);
+  assert.match(evalCheck.text, /活張／死張/);
+  assert.doesNotMatch(evalCheck.text, /openTrips|openTwoPair|openPair|flushThreat|aceHigh|highCard|Live \/ Dead Outs/);
 
   // Load puzzle p9-classic52-bringin -> verify 4x13 = 52 cells!
   await desk.client.eval(`window.StudApp.loadPuzzle('p9-classic52-bringin')`);

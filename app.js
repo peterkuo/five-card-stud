@@ -88,7 +88,7 @@
     assistPolicy: ['off', 'all', 'seat0'].includes(saved.assistPolicy) ? saved.assistPolicy : 'off',
     evalOn: false,
     mobileTab: 'table',
-    sideTab: 'record',
+    sideTab: 'tracker',
     draftBet: 20,
     resultDismissed: false,
     curtainSeat: -1,
@@ -103,6 +103,7 @@
     p2pSyncedHand: -1,
     p2pSyncedSeq: -1,
     lastRecordedHandId: null,
+    newHandConfirmUntil: 0,
     reqSeq: 0,
     soloScores: (saved.soloScores && typeof saved.soloScores === 'object') ? saved.soloScores : {},
     multiScores: (saved.multiScores && typeof saved.multiScores === 'object') ? saved.multiScores : {},
@@ -334,6 +335,21 @@
     return [[17, 52], [33, 16], [67, 16], [83, 52]];
   }
 
+  function createCrownSvg(size) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'crown-svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', String(size || 13));
+    svg.setAttribute('height', String(size || 13));
+    svg.setAttribute('fill', 'currentColor');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', 'M3 18h18v2H3v-2zm0-2L1 7l6 4 5-7 5 7 6-4-2 9H3z');
+    svg.appendChild(path);
+    return svg;
+  }
+
   function actionLabel(act, amt) {
     if (!act) return '';
     if (act === 'fold') return t('fold');
@@ -343,10 +359,10 @@
     if (act === 'raise') return t('raise') + (amt ? ' ' + amt : '');
     if (act === 'complete') return t('complete') + (amt ? ' ' + amt : '');
     if (act === 'allin') return t('allIn') + (amt ? ' ' + amt : '');
-    if (act === 'bringin') return 'Bring-in ' + (amt || '');
-    if (act === 'ante') return 'Ante ' + (amt || '');
-    if (act === 'refund') return 'Refund ' + (amt || '');
-    if (act === 'out') return 'Out';
+    if (act === 'bringin') return t('bringInAct') + (amt ? ' ' + amt : '');
+    if (act === 'ante') return t('anteAct') + (amt ? ' ' + amt : '');
+    if (act === 'refund') return t('refundAct') + (amt ? ' ' + amt : '');
+    if (act === 'out') return t('outAct');
     return act;
   }
 
@@ -384,8 +400,8 @@
       if (vs.upcardLeader === p.seat && !p.folded) {
         const cr = document.createElement('span');
         cr.className = 'crown-tag';
-        cr.textContent = '👑';
         cr.title = t('upcardLeader');
+        cr.appendChild(createCrownSvg(12));
         top.appendChild(cr);
       }
       const nm = document.createElement('span');
@@ -510,7 +526,7 @@
     if (handBadge) {
       if (!hideForCurtain && !p.folded && Array.isArray(p.hole) && p.hole.length > 0) {
         const ev = Core.evaluateCards(p.hole.concat(upList), vs.rules);
-        handBadge.textContent = ev ? t(ev.catKey) + (ev.isLowStraight ? ' (Low)' : '') : '';
+        handBadge.textContent = ev ? t(ev.catKey) + (ev.isLowStraight ? ' (' + t('lowStraightTag') + ')' : '') : '';
         handBadge.hidden = !ev;
       } else {
         handBadge.hidden = true;
@@ -536,13 +552,20 @@
     const foldBtn = $('foldBtn');
     const callBtn = $('callCheckBtn');
     const raiseBtn = $('raiseBetBtn');
-    const qBtns = [$('betThirdBtn'), $('betHalfBtn'), $('betPotBtn'), $('betAllInBtn')];
+    const allInBtn = $('betAllInBtn');
+    const qBtns = [$('betThirdBtn'), $('betHalfBtn'), $('betPotBtn'), allInBtn];
+    const quickRow = document.querySelector('#betControls .quick-bet-row');
+    const sliderRow = document.querySelector('#betControls .slider-row');
+    const isFixed = Boolean(vs && vs.rules && vs.rules.limitType === 'fixed');
+    if (quickRow) quickRow.hidden = isFixed;
+    if (sliderRow) sliderRow.hidden = isFixed;
 
     const disableAll = () => {
       if (foldBtn) foldBtn.disabled = true;
       if (callBtn) { callBtn.disabled = true; callBtn.textContent = t('check'); }
       if (raiseBtn) { raiseBtn.disabled = true; raiseBtn.textContent = t('bet'); }
       for (const b of qBtns) if (b) b.disabled = true;
+      if (allInBtn) allInBtn.textContent = t('allIn');
       syncDraftBetBounds(null);
     };
 
@@ -571,9 +594,12 @@
         raiseBtn.textContent = t('bet');
       }
     }
+    if (allInBtn) {
+      allInBtn.textContent = (legal.isPotLimit && legal.allInTo > legal.maxTo) ? t('maxBetTag') : t('allIn');
+    }
     for (const b of qBtns) {
       if (!b) continue;
-      b.disabled = !(legal.canBet || legal.canRaise);
+      b.disabled = legal.isFixedLimit || !(legal.canBet || legal.canRaise);
     }
   }
 
@@ -732,7 +758,7 @@
     if (ev.alreadyBeaten) {
       const warn = document.createElement('div');
       warn.className = 'eval-warn-box';
-      warn.textContent = '⚠ Visible opponent board already beats your hand!';
+      warn.textContent = '⚠ ' + t('evalAlreadyBeaten');
       body.appendChild(warn);
     }
 
@@ -749,12 +775,12 @@
       d.append(sm, st);
       grid.appendChild(d);
     };
-    addStat('Equity', eqPct + '%');
-    addStat('vs Lv.' + ev.opponentLevel, calPct + '%');
-    addStat('Pot Odds', poPct + '%');
-    addStat('Live / Dead Outs', ev.liveOuts + ' / ' + ev.deadOuts);
-    if (ev.curHand) addStat('Current Hand', t(ev.curHand.catKey));
-    if (ev.callAmt > 0) addStat('EV (Call)', fmtSigned(ev.evCall));
+    addStat(t('evalEquity'), eqPct + '%');
+    addStat(t('evalVsLevel') + ev.opponentLevel, calPct + '%');
+    addStat(t('evalPotOdds'), poPct + '%');
+    addStat(t('evalLiveDeadOuts'), ev.liveOuts + ' / ' + ev.deadOuts);
+    if (ev.curHand) addStat(t('evalCurrentHand'), t(ev.curHand.catKey));
+    if (ev.callAmt > 0) addStat(t('evalEvCall'), fmtSigned(ev.evCall));
     body.appendChild(grid);
 
     if (Array.isArray(ev.threats) && ev.threats.length > 0) {
@@ -766,7 +792,7 @@
         const nm = document.createElement('span');
         nm.textContent = th.name;
         const lbl = document.createElement('strong');
-        lbl.textContent = th.threat;
+        lbl.textContent = t('threat_' + th.threat);
         item.append(nm, lbl);
         tList.appendChild(item);
       }
@@ -864,7 +890,7 @@
     if (limTag) {
       if (vs.rules.limitType === 'pot' && vs.legal && vs.legal.maxTo > 0) {
         limTag.hidden = false;
-        limTag.textContent = 'Max ' + vs.legal.maxTo;
+        limTag.textContent = t('maxBetTag') + ' ' + vs.legal.maxTo;
       } else {
         limTag.hidden = true;
       }
@@ -899,20 +925,26 @@
     if (deadSum) {
       if (vs.deadCards.length > 0) {
         deadSum.hidden = false;
-        deadSum.textContent = 'Dead: ' + vs.deadCards.map(Cards.cardLabel).join(' ');
+        deadSum.textContent = t('deadCardsTag') + ': ' + vs.deadCards.map(Cards.cardLabel).join(' ');
       } else {
         deadSum.hidden = true;
       }
     }
     const turnBanner = $('turnBanner');
     if (turnBanner) {
+      turnBanner.replaceChildren();
       if (state.ended) {
         turnBanner.textContent = t('handComplete');
       } else if (vs.turn >= 0 && vs.players[vs.turn]) {
         const tp = vs.players[vs.turn];
-        turnBanner.textContent = tp.name + (vs.upcardLeader === vs.turn ? ' 👑' : '');
-      } else {
-        turnBanner.textContent = '';
+        turnBanner.appendChild(document.createTextNode(tp.name));
+        if (vs.upcardLeader === vs.turn) {
+          turnBanner.appendChild(document.createTextNode(' '));
+          const cr = document.createElement('span');
+          cr.className = 'crown-tag';
+          cr.appendChild(createCrownSvg(12));
+          turnBanner.appendChild(cr);
+        }
       }
     }
 
@@ -1096,9 +1128,9 @@
     state.seq = prevSeq + 1;
     state.controllerEpoch = prevEpoch + 1;
     ui.resultDismissed = false;
+    ui.curtainSeat = -1;
     if (ui.mode === 'local') ui.activeViewerSeat = state.turn;
-    renderAll();
-    if (ui.mode === 'p2p' && ui.isHost && ui.transport) broadcastP2PState();
+    handleTurnTransitions();
   }
 
   function startNewHand(opts) {
@@ -1366,12 +1398,12 @@
       const sel = document.createElement('select');
       const optH = document.createElement('option');
       optH.value = 'human';
-      optH.textContent = 'Human';
+      optH.textContent = t('seatHuman');
       sel.appendChild(optH);
       for (let l = 1; l <= 6; l++) {
         const o = document.createElement('option');
         o.value = 'ai:' + l;
-        o.textContent = 'AI Lv.' + l;
+        o.textContent = t('seatAiPrefix') + l;
         sel.appendChild(o);
       }
       sel.value = s.isAI ? ('ai:' + (s.aiLevel || 4)) : 'human';
@@ -1384,14 +1416,21 @@
     });
   }
 
+  function syncModeDialogUi() {
+    for (const b of document.querySelectorAll('#modeSegRow .seg-btn')) {
+      b.classList.toggle('active', b.dataset.mode === ui.modalModeDraft);
+    }
+    const isP2P = ui.modalModeDraft === 'p2p';
+    $('p2pLobbyBox').hidden = !isP2P;
+    const applyBtn = $('applyModeBtn');
+    if (applyBtn) applyBtn.hidden = isP2P;
+  }
+
   function populateModeDialog() {
     ui.modalModeDraft = ui.mode;
     ui.modalPresetDraft = rules.preset;
     ui.modalSeatsDraft = seatTemplates.map(s => ({ seat: s.seat, name: s.name, isAI: s.isAI, aiLevel: s.aiLevel }));
-    for (const b of document.querySelectorAll('#modeSegRow .seg-btn')) {
-      b.classList.toggle('active', b.dataset.mode === ui.modalModeDraft);
-    }
-    $('p2pLobbyBox').hidden = ui.modalModeDraft !== 'p2p';
+    syncModeDialogUi();
     $('rPlayerCount').value = String(rules.playerCount);
     $('assistPolicySelect').value = ui.assistPolicy;
     syncRuleInputs(rules);
@@ -1422,7 +1461,7 @@
 
     $('shareUrlInput').value = urlStr;
     $('shareDesc').textContent = (ui.mode === 'p2p' && ui.roomCode)
-      ? ('Room ' + ui.roomCode + ' · ' + Core.ruleShortTag(rules))
+      ? (t('roomLabel') + ' ' + ui.roomCode + ' · ' + Core.ruleShortTag(rules))
       : (t('appTitle') + ' · ' + Core.ruleShortTag(rules));
     const qrBox = $('shareQrBox');
     qrBox.replaceChildren();
@@ -1561,8 +1600,24 @@
     $('undoBtn').onclick = requestUndo;
     $('mUndoBtn').onclick = requestUndo;
     $('redoBtn').onclick = executeForward;
-    $('newHandBtn').onclick = () => (ui.mode === 'p2p' && ui.isHost ? startP2PRound() : startNewHand());
-    $('mNewBtn').onclick = () => (ui.mode === 'p2p' && ui.isHost ? startP2PRound() : startNewHand());
+    const requestNewHand = fromDialog => {
+      const inProgress = Boolean(state && !state.ended && ui.undoStack.length > 0 && !state.puzzleId);
+      const now = Date.now();
+      if (inProgress && now > ui.newHandConfirmUntil) {
+        ui.newHandConfirmUntil = now + 3000;
+        showToast(t('newHandConfirm'));
+        return;
+      }
+      ui.newHandConfirmUntil = 0;
+      if (fromDialog) {
+        const md = $('modeDialog');
+        if (md && md.open) md.close();
+      }
+      if (ui.mode === 'p2p' && ui.isHost) startP2PRound();
+      else startNewHand();
+    };
+    $('newHandBtn').onclick = () => requestNewHand(false);
+    $('mNewBtn').onclick = () => requestNewHand(true);
     $('resultNextBtn').onclick = () => (ui.mode === 'p2p' && ui.isHost ? startP2PRound() : startNewHand());
     $('resultReplayBtn').onclick = () => { ui.resultDismissed = true; renderAll(); };
     $('showResultBtn').onclick = () => { ui.resultDismissed = false; renderAll(); };
@@ -1587,8 +1642,7 @@
       b.onclick = () => {
         const m = b.dataset.mode;
         ui.modalModeDraft = m;
-        for (const x of document.querySelectorAll('#modeSegRow .seg-btn')) x.classList.toggle('active', x === b);
-        $('p2pLobbyBox').hidden = m !== 'p2p';
+        syncModeDialogUi();
         if (m === 'local') {
           const humans = ui.modalSeatsDraft.filter(s => !s.isAI).length;
           if (humans < 2) {
@@ -1626,7 +1680,16 @@
     }
 
     $('applyModeBtn').onclick = () => {
-      ui.mode = ui.modalModeDraft === 'p2p' ? 'solo' : ui.modalModeDraft;
+      if (ui.modalModeDraft === 'p2p') {
+        $('modeDialog').close();
+        return;
+      }
+      if (ui.transport) {
+        ui.transport.close();
+        ui.transport = null;
+        cleanupP2P();
+      }
+      ui.mode = ui.modalModeDraft;
       ui.assistPolicy = $('assistPolicySelect').value;
       const deckMode = $('rDeckMode').value;
       rules = Core.normalizeRules({
@@ -1670,6 +1733,10 @@
       const code = P2P.normalizeRoomCode($('joinRoomInput').value);
       if (code.length !== 4) { showToast(t('enterRoomCode')); return; }
       connectP2P({ isHost: false, roomCode: code, role: 'spectator' });
+    };
+    $('backToTableBtn').onclick = () => {
+      const md = $('modeDialog');
+      if (md && md.open) md.close();
     };
     $('leaveToAiBtn').onclick = () => disconnectP2P(true);
     $('disconnectBtn').onclick = () => disconnectP2P(false);
@@ -1767,14 +1834,23 @@
       } catch { /* user cancelled */ }
     };
 
-    // Global keyboard shortcuts (Esc closes dialogs, ? opens help)
+    // Global keyboard shortcuts (Esc closes dialogs, ? help, F fold, C check/call, R/B bet/raise, Z undo, E eval)
     document.addEventListener('keydown', ev => {
       if (document.querySelector('dialog[open]')) return;
+      if (ui.curtainSeat >= 0) return;
       if (ev.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target.tagName)) return;
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.key === '?') {
         const hd = $('helpDialog');
         if (hd && !hd.open) hd.showModal();
+        return;
       }
+      const k = ev.key.toLowerCase();
+      if (k === 'f' && !$('foldBtn').disabled) { ev.preventDefault(); $('foldBtn').click(); }
+      else if (k === 'c' && !$('callCheckBtn').disabled) { ev.preventDefault(); $('callCheckBtn').click(); }
+      else if ((k === 'r' || k === 'b') && !$('raiseBetBtn').disabled) { ev.preventDefault(); $('raiseBetBtn').click(); }
+      else if (k === 'z' && !$('undoBtn').disabled) { ev.preventDefault(); $('undoBtn').click(); }
+      else if (k === 'e') { ev.preventDefault(); $('evalToggleBtn').click(); }
     });
 
     // Fatal error escape hatch
@@ -1811,7 +1887,7 @@
       populateModeDialog();
       $('joinRoomInput').value = rm;
       ui.modalModeDraft = 'p2p';
-      $('p2pLobbyBox').hidden = false;
+      syncModeDialogUi();
       $('modeDialog').showModal();
     }
     return false;

@@ -1,6 +1,6 @@
 # Five-Card Stud Poker
 
-Play free, casual virtual-chip Five-Card Stud Poker directly in your browser (2–5 seats): **Hong Kong / Taiwan 28-Card Stud (8–A, default)** and **Classic 52-Card Five-Card Stud (2–A)** with zero external dependencies, instant offline HTML, Lv.1–6 AI, live/dead card tracking, 10 classic puzzles, and zero-trust Mental Poker P2P.
+Play free, casual virtual-chip Five-Card Stud Poker directly in your browser (2–5 seats): **Hong Kong / Taiwan 28-Card Stud (8–A, default)** and **Classic 52-Card Five-Card Stud (2–A)** with zero external dependencies, instant offline HTML, Lv.1–6 AI, live/dead card tracking, 10 classic puzzles, and Mental Poker SRA P2P.
 
 - Live site (after publish): https://peterkuo.github.io/five-card-stud/
 - Public app directory: https://peterkuo.github.io/webApps/
@@ -18,7 +18,7 @@ Play free, casual virtual-chip Five-Card Stud Poker directly in your browser (2�
 - **Live & Dead Card Matrix (`Cards` tab):** 4×7 (28-card) or 4×13 (52-card) grid highlighting your hole card, active opponents' upcards, folded dead cards, and showdown reveals.
 - **Human-Ceiling AI (Lv.1–Lv.6) & Live Evaluation (`◎ Eval`):** Strictly zero-peek (`visibleState` only). Exact dead-card live outs, Bayesian range weighting from Lv.4+, upcard-lead pressure, equity %, pot odds %, and calibrated opponent win rate.
 - **Pass & Play + Anti-Peek Curtain:** Mix 1–5 humans and AI on one device with a fullscreen handoff curtain that also hides the tracker matrix.
-- **Zero-Trust Online P2P (Mental Poker SRA):** 257-bit safe-prime commutative encryption (`deckSize` 28 or 52) — Mode A private hole cards + Mode B progressive public upcards + showdown proof verification, 4-character room codes + QR `<svg>`, up to 8 read-only spectators with strict down-card redaction, 90s reconnect window, and transparent host-delegated AI badge.
+- **Online P2P (Host-Side Mental Poker SRA):** 257-bit safe-prime commutative encryption (`deckSize` 28 or 52) on the host for encrypted hole-card dealing, progressive public upcards, and showdown proof verification, paired with strict per-seat visibility isolation (`visibleState`), 4-character room codes + QR `<svg>`, up to 8 read-only spectators with down-card redaction, 90s reconnect window, and transparent host-delegated AI badge.
 - **Undo / Forward Rule:** Against AI, `↶ Undo` is always accepted immediately. Between humans (Pass & Play or P2P), undo sends a consent request.
 - **Records & 10 Classic Puzzles:** Save/download/paste-restore `STUD5-RECORD v1` hands and practice 10 curated scenarios (suit tiebreak, dead flush trap, live outs, A-8-9-10-J low straight, short-deck Flush > Full House, side pots, Bring-in, split pot).
 - **18 Languages & Responsive Layout:** Desktop dual-pane (`1280×800`) and mobile full-viewport with 4 lightweight bottom tabs (`Table / Cards / Record / Eval`) and `0px` horizontal overflow (`390×844`). Four felt themes and 4-color suit mode.

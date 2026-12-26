@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
-  <meta name="description" content="Five-Card Stud Poker — free casual 2–5 player HK/TW 28-card stud (8–A) and classic 52-card stud with suit tiebreak, A-8-9-10-J straight, dead-card tracker matrix, Lv.1–6 AI, live eval, 10 classic puzzles, zero-trust Mental Poker P2P, and offline HTML.">
+  <meta name="description" content="Five-Card Stud Poker — free casual 2–5 player HK/TW 28-card stud (8–A) and classic 52-card stud with suit tiebreak, A-8-9-10-J straight, dead-card tracker matrix, Lv.1–6 AI, live eval, 10 classic puzzles, Mental Poker SRA P2P, and offline HTML.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Five-Card Stud Poker">
-  <meta property="og:description" content="Casual virtual-chip Five-Card Stud (2–5 seats): HK/TW 28-card &amp; Classic 52-card stud, live/dead card matrix, Lv.1–6 AI, 10 puzzles, and zero-trust Mental Poker P2P.">
+  <meta property="og:description" content="Casual virtual-chip Five-Card Stud (2–5 seats): HK/TW 28-card &amp; Classic 52-card stud, live/dead card matrix, Lv.1–6 AI, 10 puzzles, and Mental Poker SRA P2P.">
   <title>Five-Card Stud Poker</title>
   <meta name="robots" content="noindex">
   <style>
@@ -244,7 +244,9 @@ html[data-felt="linen"] .host-ai-badge, html[data-felt="linen"] .pot-limit-tag {
 
 .seat-top-line { display: flex; align-items: center; gap: 4px; width: 100%; justify-content: center; flex-wrap: nowrap; }
 .seat-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 78px; }
-.crown-tag { font-size: 0.76rem; line-height: 1; }
+.crown-tag { display: inline-flex; align-items: center; color: var(--gold); line-height: 1; flex-shrink: 0; }
+.crown-svg { display: inline-block; vertical-align: -1px; flex-shrink: 0; }
+html[data-felt="linen"] .crown-tag, html[data-felt="linen"] .leader-crown-pill .crown-svg { color: #8c5a00; }
 .bi-pill {
   font-size: 0.58rem; font-weight: 800; padding: 0 4px; border-radius: 4px;
   background: #c77b30; color: #fff; white-space: nowrap;
@@ -325,9 +327,11 @@ html[data-felt="linen"] .pot-pill.main-pot strong { color: #7a4b00; }
 html[data-felt="linen"] .self-info strong { color: #7a4b00; }
 .self-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .leader-crown-pill {
+  display: inline-flex; align-items: center; gap: 3px;
   font-size: 0.70rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
   background: rgba(229, 184, 85, 0.25); border: 1px solid var(--gold); color: var(--felt-ink); white-space: nowrap;
 }
+.leader-crown-pill .crown-svg { color: var(--gold); }
 .self-hand-badge {
   font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
   background: rgba(255,255,255,0.14); border: 1px solid var(--felt-border); color: var(--felt-ink); white-space: nowrap;
@@ -378,6 +382,13 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
 .act-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 .act-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .act-btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+.self-zone .act-btn.primary {
+  background: #d9a441;
+  color: #1f1b15;
+  border-color: #b58429;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
+}
+.self-zone .act-btn.primary:hover:not(:disabled) { background: #e5b454; filter: none; }
 .act-btn.fold-btn { background: #f2e4e2; color: #7a231c; border-color: #d6b2ae; }
 .act-btn.check-btn { background: var(--surface); color: var(--ink); }
 .act-btn.large { min-height: 48px; padding: 0 22px; font-size: 1rem; }
@@ -603,9 +614,9 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
   .app-title { font-size: 0.90rem; }
   .mode-badge { display: none; }
   .version-tag { font-size: 0.65rem; }
-  .level-select { min-width: 58px; padding: 0 4px; font-size: 0.75rem; }
-  .lang-select { min-width: 7.4rem; padding: 0 4px; font-size: 0.75rem; }
-  .icon-btn { width: 34px; height: 34px; min-width: 34px; }
+  .level-select { min-width: 56px; padding: 0 4px; font-size: 0.75rem; height: 38px; }
+  .lang-select { min-width: 7.0rem; padding: 0 4px; font-size: 0.75rem; height: 38px; }
+  .icon-btn { width: 40px; height: 40px; min-width: 40px; }
 
   .workspace { display: flex; flex-direction: column; padding: 4px 4px 2px; gap: 0; overflow: hidden; }
   .workspace[data-tab="table"] .pane-side { display: none; }
@@ -674,19 +685,19 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
   .hero-cards .pcard-svg { width: 49px; height: 70px; }
   .hero-sep { height: 54px; }
   .combo-legend { font-size: 0.62rem; }
-  .quick-bet-row { gap: 3px; }
-  .q-btn { height: 29px; font-size: 0.70rem; }
-  .bet-num-input { width: 64px; height: 28px; font-size: 0.74rem; }
-  .primary-action-row { gap: 4px; }
-  .act-btn { min-height: 38px; font-size: 0.78rem; padding: 0 5px; }
+  .quick-bet-row { gap: 4px; }
+  .q-btn { min-height: 38px; height: 38px; font-size: 0.74rem; }
+  .bet-num-input { width: 68px; height: 34px; font-size: 0.76rem; }
+  .primary-action-row { gap: 5px; }
+  .act-btn { min-height: var(--tap-min); font-size: 0.82rem; padding: 0 6px; }
 
   .mobile-quick-bar {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding-top: 2px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding-top: 2px;
   }
   .mq-btn {
-    min-height: 30px; min-width: 0; border-radius: 7px; border: 1px solid var(--felt-border);
-    background: var(--felt-chip); color: var(--felt-ink); font-size: 0.70rem; font-weight: 700;
-    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 3px;
+    min-height: 38px; min-width: 0; border-radius: 8px; border: 1px solid var(--felt-border);
+    background: var(--felt-chip); color: var(--felt-ink); font-size: 0.75rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px;
   }
 
   .mobile-tabs {
@@ -694,8 +705,8 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
     padding: 4px 6px 6px; border-top: 1px solid var(--line); background: var(--bg); flex-shrink: 0;
   }
   .tab-btn {
-    min-height: 40px; min-width: 0; border: 1px solid var(--line); border-radius: 9px;
-    background: var(--surface); color: var(--muted); font-size: 0.80rem; font-weight: 700;
+    min-height: var(--tap-min); min-width: 0; border: 1px solid var(--line); border-radius: 9px;
+    background: var(--surface); color: var(--muted); font-size: 0.82rem; font-weight: 700;
     cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .tab-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
@@ -713,7 +724,7 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Five-Card Stud Poker</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -778,7 +789,7 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
             <div class="self-head">
               <div id="selfInfo" class="self-info"></div>
               <div class="self-badges">
-                <span id="selfLeaderBadge" class="leader-crown-pill" hidden data-text="upcardLeader">👑 Lead</span>
+                <span id="selfLeaderBadge" class="leader-crown-pill" hidden><svg class="crown-svg" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm0-2L1 7l6 4 5-7 5 7 6-4-2 9H3z"/></svg><span data-text="upcardLeader">Lead</span></span>
                 <div id="selfHandBadge" class="self-hand-badge" hidden></div>
                 <button id="showResultBtn" type="button" class="mini-btn" hidden data-text="showResultBtn">Summary</button>
                 <button id="rebuyBtn" type="button" class="mini-btn rebuy-btn" hidden data-text="rebuyBtn">Free Rebuy</button>
@@ -810,11 +821,10 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
               </div>
             </div>
 
-            <!-- Mobile quick toolbar strip -->
+            <!-- Mobile quick toolbar strip (safe high-frequency actions; New Hand moved out of thumb danger zone) -->
             <div class="mobile-quick-bar">
               <button id="mUndoBtn" type="button" class="mq-btn" data-text="undo">↶ Undo</button>
               <button id="mEvalBtn" type="button" class="mq-btn" data-text="evalBtn">◎ Eval</button>
-              <button id="mNewBtn" type="button" class="mq-btn" data-text="newHand">↺ New</button>
               <button id="mModeBtn" type="button" class="mq-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
             </div>
           </div>
@@ -837,7 +847,7 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
       </section>
 
       <!-- Right Column: Toolbar, Scoreboard, Side Tabs (Cards / Record / Eval) -->
-      <aside id="paneSide" class="pane-side" data-side-tab="record">
+      <aside id="paneSide" class="pane-side" data-side-tab="tracker">
         <div class="side-toolbar">
           <div class="undo-group">
             <button id="undoBtn" type="button" class="tool-btn" data-text="undo">↶ Undo</button>
@@ -861,8 +871,8 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
 
         <!-- Desktop Side-Pane Tabs (3 tabs: Cards / Record / Eval) -->
         <div class="side-tabs" role="tablist" aria-label="Assistant panels">
-          <button id="sideTabTracker" type="button" class="side-tab-btn" role="tab" aria-selected="false" data-side-target="tracker" data-text="tabTracker">Cards</button>
-          <button id="sideTabRecord" type="button" class="side-tab-btn active" role="tab" aria-selected="true" data-side-target="record" data-text="tabRecord">Record</button>
+          <button id="sideTabTracker" type="button" class="side-tab-btn active" role="tab" aria-selected="true" data-side-target="tracker" data-text="tabTracker">Cards</button>
+          <button id="sideTabRecord" type="button" class="side-tab-btn" role="tab" aria-selected="false" data-side-target="record" data-text="tabRecord">Record</button>
           <button id="sideTabEval" type="button" class="side-tab-btn" role="tab" aria-selected="false" data-side-target="eval" data-text="tabEval">Eval</button>
         </div>
 
@@ -968,7 +978,7 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
           </select>
         </div>
         <div id="p2pLobbyBox" class="p2p-box" hidden>
-          <p class="hint-note" data-text="p2pCryptoNote">Zero-trust Mental Poker (SRA 28/52): encrypted 1-card down deal + progressive public upcard flips. AI seats run transparently on the host device.</p>
+          <p class="hint-note" data-text="p2pCryptoNote">Host-side Mental Poker (SRA 28/52) encrypted deal &amp; showdown proof with strict per-seat visibility isolation. AI seats run transparently on the host device.</p>
           <div class="p2p-row">
             <button id="createRoomBtn" type="button" class="act-btn primary" data-text="createRoom">Create Room</button>
             <input id="joinRoomInput" class="text-input room-input" type="text" maxlength="4" placeholder="ABCD" aria-label="Room code">
@@ -984,6 +994,7 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
           </div>
           <div id="p2pRoomInfo" class="p2p-room-info" hidden></div>
           <div class="p2p-leave-row" id="p2pLeaveRow" hidden>
+            <button id="backToTableBtn" type="button" class="mini-btn" data-text="backToTable">Back to Table</button>
             <button id="leaveToAiBtn" type="button" class="mini-btn" data-text="leaveToAi">Leave (Handover Keys to AI)</button>
             <button id="disconnectBtn" type="button" class="mini-btn" data-text="disconnect">Close Room</button>
           </div>
@@ -1048,6 +1059,7 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
       </div>
     </div>
     <div class="modal-actions">
+      <button id="mNewBtn" type="button" class="act-btn subtle" data-text="newHand">↺ New</button>
       <button id="applyModeBtn" type="button" class="act-btn primary" data-text="applyStart">Apply &amp; Start</button>
       <button type="button" class="act-btn" data-close="modeDialog" data-text="cancel">Cancel</button>
     </div>
@@ -1156,7 +1168,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
-        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=five-card-stud&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / idea</a>
+        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=five-card-stud&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / idea</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
@@ -1177,7 +1189,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 /*
@@ -1223,12 +1235,37 @@ const RELEASE = 'v001';
     hint: 'Hint',
     showResultBtn: 'Summary',
     rebuyBtn: 'Free Rebuy',
-    upcardLeader: '👑 Lead',
+    upcardLeader: 'Lead',
     heroCardsLegend: 'Hole (private) │ Upcards (public)',
     holeTag: 'Hole',
     halfPot: '½ Pot',
     fullPot: 'Pot',
     allIn: 'All-In',
+    maxBetTag: 'Max',
+    deadCardsTag: 'Dead',
+    bringInAct: 'Bring-in',
+    anteAct: 'Ante',
+    refundAct: 'Refund',
+    outAct: 'Out',
+    lowStraightTag: 'Low',
+    seatHuman: 'Human',
+    seatAiPrefix: 'AI Lv.',
+    backToTable: 'Back to Table',
+    newHandConfirm: 'Tap again to deal a new hand',
+    roomLabel: 'Room',
+    evalEquity: 'Equity',
+    evalVsLevel: 'vs Lv.',
+    evalPotOdds: 'Pot Odds',
+    evalLiveDeadOuts: 'Live / Dead Outs',
+    evalCurrentHand: 'Current Hand',
+    evalEvCall: 'EV (Call)',
+    evalAlreadyBeaten: 'Visible opponent board already beats your hand!',
+    threat_openTrips: 'Open Trips',
+    threat_openTwoPair: 'Open Two Pair',
+    threat_openPair: 'Open Pair',
+    threat_flushThreat: 'Flush Threat',
+    threat_aceHigh: 'Ace High',
+    threat_highCard: 'High Card',
     fold: 'Fold',
     check: 'Check',
     call: 'Call',
@@ -1277,7 +1314,7 @@ const RELEASE = 'v001';
     assistOff: 'Off',
     assistAll: 'All players',
     assistSeat0: 'Seat 1 only',
-    p2pCryptoNote: 'Zero-trust Mental Poker (SRA 28/52): encrypted 1-card down deal + progressive public upcard flips. AI seats run transparently on the host device.',
+    p2pCryptoNote: 'Host-side Mental Poker (SRA 28/52) encrypted deal & showdown proof with strict per-seat visibility isolation. AI seats run transparently on the host device.',
     createRoom: 'Create Room',
     joinRoom: 'Join',
     spectate: 'Spectate',
@@ -1375,7 +1412,7 @@ const RELEASE = 'v001';
     helpVariants: '**Two Classic Rulesets.** Switch between **HK/TW 28-Card Stud (8–A, max 5 seats)** with suit tiebreak, optional A-8-9-10-J straight, and Flush > Full House toggle, or **Classic 52-Card Stud (2–A)** with split pots and optional forced Bring-in.',
     helpDeadCards: '**Live & Dead Cards.** When a player folds, their exposed upcards stay visible as Dead Cards. Use the **Cards** matrix (4×7 or 4×13) to see whether your outs are truly live.',
     helpUndo: '**Undo Rule.** Against AI, **↶ Undo** is always accepted immediately. In Pass & Play or Online P2P, undo sends a consent request to the opponent.',
-    helpCrypto: '**Mental Poker (SRA).** Online rooms use 257-bit commutative encryption (deckSize 28 or 52) so even the host cannot peek at opponents’ hole cards or undealt upcards. Proof bundles verify automatically after showdown.',
+    helpCrypto: '**Mental Poker (SRA).** Online rooms use 257-bit commutative encryption (deckSize 28 or 52) on the host for encrypted dealing and showdown proof verification, paired with strict per-seat visibility isolation so opponents and spectators never receive hidden hole cards.',
     helpLeisure: '**Casual Play Only.** Pure virtual chips with free Rebuy at zero. No real money, deposits, or gambling links.',
     pz1Title: '1. HK/TW 28 Suit Tiebreak',
     pz1Desc: 'Exact same Pair of Kings & Q-10-9 board. Decide whether your hidden ♠A beats ♥A.',
@@ -1428,12 +1465,37 @@ const RELEASE = 'v001';
       hint: '提示',
       showResultBtn: '查看結算',
       rebuyBtn: '免費補充',
-      upcardLeader: '👑 先喊',
+      upcardLeader: '先喊',
       heroCardsLegend: '暗底牌（私密）│ 明牌（公開）',
       holeTag: '暗牌',
       halfPot: '½ 底池',
       fullPot: '滿池',
       allIn: '梭哈',
+      maxBetTag: '上限',
+      deadCardsTag: '死牌',
+      bringInAct: '低牌強注',
+      anteAct: '底注',
+      refundAct: '退還',
+      outAct: '出局',
+      lowStraightTag: '最小順',
+      seatHuman: '真人',
+      seatAiPrefix: 'AI Lv.',
+      backToTable: '回到牌桌',
+      newHandConfirm: '再點一次確認開新局',
+      roomLabel: '房號',
+      evalEquity: '勝率',
+      evalVsLevel: '對 Lv.',
+      evalPotOdds: '底池賠率',
+      evalLiveDeadOuts: '活張／死張',
+      evalCurrentHand: '目前牌型',
+      evalEvCall: '跟注期望值',
+      evalAlreadyBeaten: '注意：對手明牌已壓制你目前手牌！',
+      threat_openTrips: '明三條威脅',
+      threat_openTwoPair: '明兩對威脅',
+      threat_openPair: '明對子威脅',
+      threat_flushThreat: '潛在同花',
+      threat_aceHigh: '明牌帶 A',
+      threat_highCard: '高牌',
       fold: '棄牌',
       check: '過牌',
       call: '跟注',
@@ -1482,7 +1544,7 @@ const RELEASE = 'v001';
       assistOff: '關閉',
       assistAll: '全員',
       assistSeat0: '僅座位 1',
-      p2pCryptoNote: '零信任 Mental Poker（SRA 28/52）：加密發 1 張暗底牌＋逐街公開翻明牌。AI 座位由房主端透明代跑。',
+      p2pCryptoNote: '房主端 Mental Poker（SRA 28/52）加密發牌與攤牌驗證，搭配各座位防偷窺視野隔離。AI 座位由房主端透明代跑。',
       createRoom: '建立房間',
       joinRoom: '加入',
       spectate: '觀戰',
@@ -1578,7 +1640,7 @@ const RELEASE = 'v001';
       helpVariants: '**兩大經典流派。** 可一鍵切換 **港台 28 張（8–A，最多 5 人）**（花色比大小、A-8-9-10-J 最小順子、同花大於葫蘆開關）與 **歐美 52 張（2–A）**（平點平分底池、低牌 Bring-in 強注）。',
       helpDeadCards: '**活張與死牌推論。** 對手棄牌後，其先前亮過的明牌仍保留為死牌。切到「**記牌**」矩陣（4×7 或 4×13）可即時查看聽牌是否還有活張。',
       helpUndo: '**悔棋規則。** 對電腦時「**↶ 悔棋**」隨時無條件同意；真人之間（同機或線上）採請求後由對方同意或拒絕。',
-      helpCrypto: '**Mental Poker 加密。** 線上對戰採 257-bit SRA 可交換加密（28/52 張皆支援），連房主也無法偷看暗底牌或未發牌庫，局後自動公開金鑰驗牌。',
+      helpCrypto: '**Mental Poker 加密與視野隔離。** 線上對戰由房主端執行 257-bit SRA 可交換加密發牌（28/52 張皆支援）與局後自動驗牌，並依座位嚴格隔離暗牌與未發牌庫，對手與觀戰者絕不收到他人暗底牌。',
       helpLeisure: '**純休閒零賭博。** 本作品僅使用虛擬籌碼，歸零免費補充，無真錢、無儲值、無任何賭博導流。',
       pz1Title: '1. 港台 28 張花色決勝',
       pz1Desc: '雙方皆為 K 對搭 Q-10-9，判斷暗牌 ♠A 是否壓制 ♥A。',
@@ -1624,12 +1686,37 @@ const RELEASE = 'v001';
       hint: '提示',
       showResultBtn: '查看结算',
       rebuyBtn: '免费补充',
-      upcardLeader: '👑 先喊',
+      upcardLeader: '先喊',
       heroCardsLegend: '暗底牌（私密）│ 明牌（公开）',
       holeTag: '暗牌',
       halfPot: '½ 底池',
       fullPot: '满池',
       allIn: '梭哈',
+      maxBetTag: '上限',
+      deadCardsTag: '死牌',
+      bringInAct: '低牌强注',
+      anteAct: '底注',
+      refundAct: '退还',
+      outAct: '出局',
+      lowStraightTag: '最小顺',
+      seatHuman: '真人',
+      seatAiPrefix: 'AI Lv.',
+      backToTable: '回到牌桌',
+      newHandConfirm: '再点一次确认开新局',
+      roomLabel: '房号',
+      evalEquity: '胜率',
+      evalVsLevel: '对 Lv.',
+      evalPotOdds: '底池赔率',
+      evalLiveDeadOuts: '活张／死张',
+      evalCurrentHand: '当前牌型',
+      evalEvCall: '跟注期望值',
+      evalAlreadyBeaten: '注意：对手明牌已压制你当前手牌！',
+      threat_openTrips: '明三条威胁',
+      threat_openTwoPair: '明两对威胁',
+      threat_openPair: '明对子威胁',
+      threat_flushThreat: '潜在同花',
+      threat_aceHigh: '明牌带 A',
+      threat_highCard: '高牌',
       fold: '弃牌',
       check: '过牌',
       call: '跟注',
@@ -5387,7 +5474,7 @@ const RELEASE = 'v001';
     assistPolicy: ['off', 'all', 'seat0'].includes(saved.assistPolicy) ? saved.assistPolicy : 'off',
     evalOn: false,
     mobileTab: 'table',
-    sideTab: 'record',
+    sideTab: 'tracker',
     draftBet: 20,
     resultDismissed: false,
     curtainSeat: -1,
@@ -5402,6 +5489,7 @@ const RELEASE = 'v001';
     p2pSyncedHand: -1,
     p2pSyncedSeq: -1,
     lastRecordedHandId: null,
+    newHandConfirmUntil: 0,
     reqSeq: 0,
     soloScores: (saved.soloScores && typeof saved.soloScores === 'object') ? saved.soloScores : {},
     multiScores: (saved.multiScores && typeof saved.multiScores === 'object') ? saved.multiScores : {},
@@ -5633,6 +5721,21 @@ const RELEASE = 'v001';
     return [[17, 52], [33, 16], [67, 16], [83, 52]];
   }
 
+  function createCrownSvg(size) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'crown-svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', String(size || 13));
+    svg.setAttribute('height', String(size || 13));
+    svg.setAttribute('fill', 'currentColor');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', 'M3 18h18v2H3v-2zm0-2L1 7l6 4 5-7 5 7 6-4-2 9H3z');
+    svg.appendChild(path);
+    return svg;
+  }
+
   function actionLabel(act, amt) {
     if (!act) return '';
     if (act === 'fold') return t('fold');
@@ -5642,10 +5745,10 @@ const RELEASE = 'v001';
     if (act === 'raise') return t('raise') + (amt ? ' ' + amt : '');
     if (act === 'complete') return t('complete') + (amt ? ' ' + amt : '');
     if (act === 'allin') return t('allIn') + (amt ? ' ' + amt : '');
-    if (act === 'bringin') return 'Bring-in ' + (amt || '');
-    if (act === 'ante') return 'Ante ' + (amt || '');
-    if (act === 'refund') return 'Refund ' + (amt || '');
-    if (act === 'out') return 'Out';
+    if (act === 'bringin') return t('bringInAct') + (amt ? ' ' + amt : '');
+    if (act === 'ante') return t('anteAct') + (amt ? ' ' + amt : '');
+    if (act === 'refund') return t('refundAct') + (amt ? ' ' + amt : '');
+    if (act === 'out') return t('outAct');
     return act;
   }
 
@@ -5683,8 +5786,8 @@ const RELEASE = 'v001';
       if (vs.upcardLeader === p.seat && !p.folded) {
         const cr = document.createElement('span');
         cr.className = 'crown-tag';
-        cr.textContent = '👑';
         cr.title = t('upcardLeader');
+        cr.appendChild(createCrownSvg(12));
         top.appendChild(cr);
       }
       const nm = document.createElement('span');
@@ -5809,7 +5912,7 @@ const RELEASE = 'v001';
     if (handBadge) {
       if (!hideForCurtain && !p.folded && Array.isArray(p.hole) && p.hole.length > 0) {
         const ev = Core.evaluateCards(p.hole.concat(upList), vs.rules);
-        handBadge.textContent = ev ? t(ev.catKey) + (ev.isLowStraight ? ' (Low)' : '') : '';
+        handBadge.textContent = ev ? t(ev.catKey) + (ev.isLowStraight ? ' (' + t('lowStraightTag') + ')' : '') : '';
         handBadge.hidden = !ev;
       } else {
         handBadge.hidden = true;
@@ -5835,13 +5938,20 @@ const RELEASE = 'v001';
     const foldBtn = $('foldBtn');
     const callBtn = $('callCheckBtn');
     const raiseBtn = $('raiseBetBtn');
-    const qBtns = [$('betThirdBtn'), $('betHalfBtn'), $('betPotBtn'), $('betAllInBtn')];
+    const allInBtn = $('betAllInBtn');
+    const qBtns = [$('betThirdBtn'), $('betHalfBtn'), $('betPotBtn'), allInBtn];
+    const quickRow = document.querySelector('#betControls .quick-bet-row');
+    const sliderRow = document.querySelector('#betControls .slider-row');
+    const isFixed = Boolean(vs && vs.rules && vs.rules.limitType === 'fixed');
+    if (quickRow) quickRow.hidden = isFixed;
+    if (sliderRow) sliderRow.hidden = isFixed;
 
     const disableAll = () => {
       if (foldBtn) foldBtn.disabled = true;
       if (callBtn) { callBtn.disabled = true; callBtn.textContent = t('check'); }
       if (raiseBtn) { raiseBtn.disabled = true; raiseBtn.textContent = t('bet'); }
       for (const b of qBtns) if (b) b.disabled = true;
+      if (allInBtn) allInBtn.textContent = t('allIn');
       syncDraftBetBounds(null);
     };
 
@@ -5870,9 +5980,12 @@ const RELEASE = 'v001';
         raiseBtn.textContent = t('bet');
       }
     }
+    if (allInBtn) {
+      allInBtn.textContent = (legal.isPotLimit && legal.allInTo > legal.maxTo) ? t('maxBetTag') : t('allIn');
+    }
     for (const b of qBtns) {
       if (!b) continue;
-      b.disabled = !(legal.canBet || legal.canRaise);
+      b.disabled = legal.isFixedLimit || !(legal.canBet || legal.canRaise);
     }
   }
 
@@ -6031,7 +6144,7 @@ const RELEASE = 'v001';
     if (ev.alreadyBeaten) {
       const warn = document.createElement('div');
       warn.className = 'eval-warn-box';
-      warn.textContent = '⚠ Visible opponent board already beats your hand!';
+      warn.textContent = '⚠ ' + t('evalAlreadyBeaten');
       body.appendChild(warn);
     }
 
@@ -6048,12 +6161,12 @@ const RELEASE = 'v001';
       d.append(sm, st);
       grid.appendChild(d);
     };
-    addStat('Equity', eqPct + '%');
-    addStat('vs Lv.' + ev.opponentLevel, calPct + '%');
-    addStat('Pot Odds', poPct + '%');
-    addStat('Live / Dead Outs', ev.liveOuts + ' / ' + ev.deadOuts);
-    if (ev.curHand) addStat('Current Hand', t(ev.curHand.catKey));
-    if (ev.callAmt > 0) addStat('EV (Call)', fmtSigned(ev.evCall));
+    addStat(t('evalEquity'), eqPct + '%');
+    addStat(t('evalVsLevel') + ev.opponentLevel, calPct + '%');
+    addStat(t('evalPotOdds'), poPct + '%');
+    addStat(t('evalLiveDeadOuts'), ev.liveOuts + ' / ' + ev.deadOuts);
+    if (ev.curHand) addStat(t('evalCurrentHand'), t(ev.curHand.catKey));
+    if (ev.callAmt > 0) addStat(t('evalEvCall'), fmtSigned(ev.evCall));
     body.appendChild(grid);
 
     if (Array.isArray(ev.threats) && ev.threats.length > 0) {
@@ -6065,7 +6178,7 @@ const RELEASE = 'v001';
         const nm = document.createElement('span');
         nm.textContent = th.name;
         const lbl = document.createElement('strong');
-        lbl.textContent = th.threat;
+        lbl.textContent = t('threat_' + th.threat);
         item.append(nm, lbl);
         tList.appendChild(item);
       }
@@ -6163,7 +6276,7 @@ const RELEASE = 'v001';
     if (limTag) {
       if (vs.rules.limitType === 'pot' && vs.legal && vs.legal.maxTo > 0) {
         limTag.hidden = false;
-        limTag.textContent = 'Max ' + vs.legal.maxTo;
+        limTag.textContent = t('maxBetTag') + ' ' + vs.legal.maxTo;
       } else {
         limTag.hidden = true;
       }
@@ -6198,20 +6311,26 @@ const RELEASE = 'v001';
     if (deadSum) {
       if (vs.deadCards.length > 0) {
         deadSum.hidden = false;
-        deadSum.textContent = 'Dead: ' + vs.deadCards.map(Cards.cardLabel).join(' ');
+        deadSum.textContent = t('deadCardsTag') + ': ' + vs.deadCards.map(Cards.cardLabel).join(' ');
       } else {
         deadSum.hidden = true;
       }
     }
     const turnBanner = $('turnBanner');
     if (turnBanner) {
+      turnBanner.replaceChildren();
       if (state.ended) {
         turnBanner.textContent = t('handComplete');
       } else if (vs.turn >= 0 && vs.players[vs.turn]) {
         const tp = vs.players[vs.turn];
-        turnBanner.textContent = tp.name + (vs.upcardLeader === vs.turn ? ' 👑' : '');
-      } else {
-        turnBanner.textContent = '';
+        turnBanner.appendChild(document.createTextNode(tp.name));
+        if (vs.upcardLeader === vs.turn) {
+          turnBanner.appendChild(document.createTextNode(' '));
+          const cr = document.createElement('span');
+          cr.className = 'crown-tag';
+          cr.appendChild(createCrownSvg(12));
+          turnBanner.appendChild(cr);
+        }
       }
     }
 
@@ -6395,9 +6514,9 @@ const RELEASE = 'v001';
     state.seq = prevSeq + 1;
     state.controllerEpoch = prevEpoch + 1;
     ui.resultDismissed = false;
+    ui.curtainSeat = -1;
     if (ui.mode === 'local') ui.activeViewerSeat = state.turn;
-    renderAll();
-    if (ui.mode === 'p2p' && ui.isHost && ui.transport) broadcastP2PState();
+    handleTurnTransitions();
   }
 
   function startNewHand(opts) {
@@ -6665,12 +6784,12 @@ const RELEASE = 'v001';
       const sel = document.createElement('select');
       const optH = document.createElement('option');
       optH.value = 'human';
-      optH.textContent = 'Human';
+      optH.textContent = t('seatHuman');
       sel.appendChild(optH);
       for (let l = 1; l <= 6; l++) {
         const o = document.createElement('option');
         o.value = 'ai:' + l;
-        o.textContent = 'AI Lv.' + l;
+        o.textContent = t('seatAiPrefix') + l;
         sel.appendChild(o);
       }
       sel.value = s.isAI ? ('ai:' + (s.aiLevel || 4)) : 'human';
@@ -6683,14 +6802,21 @@ const RELEASE = 'v001';
     });
   }
 
+  function syncModeDialogUi() {
+    for (const b of document.querySelectorAll('#modeSegRow .seg-btn')) {
+      b.classList.toggle('active', b.dataset.mode === ui.modalModeDraft);
+    }
+    const isP2P = ui.modalModeDraft === 'p2p';
+    $('p2pLobbyBox').hidden = !isP2P;
+    const applyBtn = $('applyModeBtn');
+    if (applyBtn) applyBtn.hidden = isP2P;
+  }
+
   function populateModeDialog() {
     ui.modalModeDraft = ui.mode;
     ui.modalPresetDraft = rules.preset;
     ui.modalSeatsDraft = seatTemplates.map(s => ({ seat: s.seat, name: s.name, isAI: s.isAI, aiLevel: s.aiLevel }));
-    for (const b of document.querySelectorAll('#modeSegRow .seg-btn')) {
-      b.classList.toggle('active', b.dataset.mode === ui.modalModeDraft);
-    }
-    $('p2pLobbyBox').hidden = ui.modalModeDraft !== 'p2p';
+    syncModeDialogUi();
     $('rPlayerCount').value = String(rules.playerCount);
     $('assistPolicySelect').value = ui.assistPolicy;
     syncRuleInputs(rules);
@@ -6721,7 +6847,7 @@ const RELEASE = 'v001';
 
     $('shareUrlInput').value = urlStr;
     $('shareDesc').textContent = (ui.mode === 'p2p' && ui.roomCode)
-      ? ('Room ' + ui.roomCode + ' · ' + Core.ruleShortTag(rules))
+      ? (t('roomLabel') + ' ' + ui.roomCode + ' · ' + Core.ruleShortTag(rules))
       : (t('appTitle') + ' · ' + Core.ruleShortTag(rules));
     const qrBox = $('shareQrBox');
     qrBox.replaceChildren();
@@ -6860,8 +6986,24 @@ const RELEASE = 'v001';
     $('undoBtn').onclick = requestUndo;
     $('mUndoBtn').onclick = requestUndo;
     $('redoBtn').onclick = executeForward;
-    $('newHandBtn').onclick = () => (ui.mode === 'p2p' && ui.isHost ? startP2PRound() : startNewHand());
-    $('mNewBtn').onclick = () => (ui.mode === 'p2p' && ui.isHost ? startP2PRound() : startNewHand());
+    const requestNewHand = fromDialog => {
+      const inProgress = Boolean(state && !state.ended && ui.undoStack.length > 0 && !state.puzzleId);
+      const now = Date.now();
+      if (inProgress && now > ui.newHandConfirmUntil) {
+        ui.newHandConfirmUntil = now + 3000;
+        showToast(t('newHandConfirm'));
+        return;
+      }
+      ui.newHandConfirmUntil = 0;
+      if (fromDialog) {
+        const md = $('modeDialog');
+        if (md && md.open) md.close();
+      }
+      if (ui.mode === 'p2p' && ui.isHost) startP2PRound();
+      else startNewHand();
+    };
+    $('newHandBtn').onclick = () => requestNewHand(false);
+    $('mNewBtn').onclick = () => requestNewHand(true);
     $('resultNextBtn').onclick = () => (ui.mode === 'p2p' && ui.isHost ? startP2PRound() : startNewHand());
     $('resultReplayBtn').onclick = () => { ui.resultDismissed = true; renderAll(); };
     $('showResultBtn').onclick = () => { ui.resultDismissed = false; renderAll(); };
@@ -6886,8 +7028,7 @@ const RELEASE = 'v001';
       b.onclick = () => {
         const m = b.dataset.mode;
         ui.modalModeDraft = m;
-        for (const x of document.querySelectorAll('#modeSegRow .seg-btn')) x.classList.toggle('active', x === b);
-        $('p2pLobbyBox').hidden = m !== 'p2p';
+        syncModeDialogUi();
         if (m === 'local') {
           const humans = ui.modalSeatsDraft.filter(s => !s.isAI).length;
           if (humans < 2) {
@@ -6925,7 +7066,16 @@ const RELEASE = 'v001';
     }
 
     $('applyModeBtn').onclick = () => {
-      ui.mode = ui.modalModeDraft === 'p2p' ? 'solo' : ui.modalModeDraft;
+      if (ui.modalModeDraft === 'p2p') {
+        $('modeDialog').close();
+        return;
+      }
+      if (ui.transport) {
+        ui.transport.close();
+        ui.transport = null;
+        cleanupP2P();
+      }
+      ui.mode = ui.modalModeDraft;
       ui.assistPolicy = $('assistPolicySelect').value;
       const deckMode = $('rDeckMode').value;
       rules = Core.normalizeRules({
@@ -6969,6 +7119,10 @@ const RELEASE = 'v001';
       const code = P2P.normalizeRoomCode($('joinRoomInput').value);
       if (code.length !== 4) { showToast(t('enterRoomCode')); return; }
       connectP2P({ isHost: false, roomCode: code, role: 'spectator' });
+    };
+    $('backToTableBtn').onclick = () => {
+      const md = $('modeDialog');
+      if (md && md.open) md.close();
     };
     $('leaveToAiBtn').onclick = () => disconnectP2P(true);
     $('disconnectBtn').onclick = () => disconnectP2P(false);
@@ -7066,14 +7220,23 @@ const RELEASE = 'v001';
       } catch { /* user cancelled */ }
     };
 
-    // Global keyboard shortcuts (Esc closes dialogs, ? opens help)
+    // Global keyboard shortcuts (Esc closes dialogs, ? help, F fold, C check/call, R/B bet/raise, Z undo, E eval)
     document.addEventListener('keydown', ev => {
       if (document.querySelector('dialog[open]')) return;
+      if (ui.curtainSeat >= 0) return;
       if (ev.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target.tagName)) return;
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.key === '?') {
         const hd = $('helpDialog');
         if (hd && !hd.open) hd.showModal();
+        return;
       }
+      const k = ev.key.toLowerCase();
+      if (k === 'f' && !$('foldBtn').disabled) { ev.preventDefault(); $('foldBtn').click(); }
+      else if (k === 'c' && !$('callCheckBtn').disabled) { ev.preventDefault(); $('callCheckBtn').click(); }
+      else if ((k === 'r' || k === 'b') && !$('raiseBetBtn').disabled) { ev.preventDefault(); $('raiseBetBtn').click(); }
+      else if (k === 'z' && !$('undoBtn').disabled) { ev.preventDefault(); $('undoBtn').click(); }
+      else if (k === 'e') { ev.preventDefault(); $('evalToggleBtn').click(); }
     });
 
     // Fatal error escape hatch
@@ -7110,7 +7273,7 @@ const RELEASE = 'v001';
       populateModeDialog();
       $('joinRoomInput').value = rm;
       ui.modalModeDraft = 'p2p';
-      $('p2pLobbyBox').hidden = false;
+      syncModeDialogUi();
       $('modeDialog').showModal();
     }
     return false;
